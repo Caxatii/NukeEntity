@@ -2,28 +2,36 @@ using System;
 
 namespace _Project.Core.ECS.Components
 {
-    public class ComponentPool<T> : IComponentPool where T : class, IEntityComponent
+    public class EcsPool<T> : IComponentPool where T : struct, IEntityComponent
     {
+        private bool[] _cash;
         private T[] _components;
 
-        public ComponentPool(int capacity = 128)
+        public EcsPool(int capacity = 128)
         {
             _components = new T[capacity];
+            _cash = new bool[capacity];
         }
 
         public void Resize(int newSize)
         {
             Array.Resize(ref _components, newSize);
+            Array.Resize(ref _cash, newSize);
         }
         
         public bool Has(int id)
         {
-            return _components[id] != null;
+            return _cash[id];
         }
 
         IEntityComponent IComponentPool.Get(int id)
         {
             return Get(id);
+        }
+
+        public ref T Get(int id)
+        {
+            return ref _components[id];
         }
 
         public void Add(int id, IEntityComponent component)
@@ -34,13 +42,11 @@ namespace _Project.Core.ECS.Components
             Add(id, (T)component);
         }
 
-        public T Get(int id)
+        public void Add(int id, T component)
         {
-            return _components[id];
-        }
-
-        public void Add(int id, T component) => 
+            _cash[id] = true;
             _components[id] = component;
+        }
 
         public void Remove(int id)
         {
@@ -48,7 +54,8 @@ namespace _Project.Core.ECS.Components
                 return;
             
             _components[id].Dispose();
-            _components[id] = null;
+            _components[id] = default;
+            _cash[id] = false;
         }
     }
 }

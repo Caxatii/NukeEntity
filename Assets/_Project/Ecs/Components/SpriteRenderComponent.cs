@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace _Project.Ecs.Components
 {
-    public class SpriteRenderComponent : IEntityComponent
+    public struct SpriteRenderComponent : IEntityComponent
     {
         public SpriteRenderComponent(SpriteRenderer spriteRenderer)
         {

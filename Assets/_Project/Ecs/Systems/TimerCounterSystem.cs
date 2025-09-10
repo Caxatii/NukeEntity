@@ -9,25 +9,19 @@ namespace _Project.Ecs.Systems
     {
         private bool _enabled = true;
         
-        private ComponentFilter _filter;
-
-        private ComponentPool<ShimmerTimer> _shimmer;
+        private EcsPool<ShimmerTimerComponent> _shimmer;
         
         public void Init(EcsWorld ecs)
         {
-            _filter = new ComponentFilter();
-
-            _shimmer = ecs.GetPool<ShimmerTimer>();
-
-            _filter.Inc(_shimmer);
+            _shimmer = ecs.GetPool<ShimmerTimerComponent>();
         }
 
         public void Update(int entity, float deltaTime)
         {
-            if(_enabled == false || _filter.Fit(entity) == false)
+            if(_shimmer.Has(entity) == false)
                 return;
 
-            var timer = _shimmer.Get(entity);
+            ref var timer = ref _shimmer.Get(entity);
             timer.Left -= deltaTime;
             
             if(timer.Left <= 0)

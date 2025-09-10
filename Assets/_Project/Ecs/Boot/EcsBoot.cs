@@ -1,6 +1,8 @@
 using System.Collections;
+using System.Collections.Generic;
 using _Project.Core.ECS;
 using _Project.Core.ECS.Messages.Handlers;
+using _Project.Ecs.Boot.Mono;
 using _Project.Ecs.Components;
 using _Project.Ecs.Systems;
 using UnityEngine;
@@ -9,18 +11,15 @@ namespace _Project.Ecs.Boot
 {
     public class EcsBoot : MonoBehaviour
     {
-        [SerializeField] private Vector2 _size;
-        [SerializeField] private Sprite _sprite;
-        
-        private EcsWorld _ecs;
-        private EcsMessagesProcessor _messagesProcessor;
-        private EcsFactory _ecsFactory;
+        public EcsWorld Ecs { get; private set; }
+        public EcsMessagesProcessor MessagesProcessor { get; private set; }
+        public EcsFactory EcsFactory { get; private set; }
 
         private void Awake()
         {
-            _ecs = new EcsWorld();
-            _messagesProcessor = new EcsMessagesProcessor(_ecs);
-            _ecsFactory = new EcsFactory(_messagesProcessor);
+            Ecs = new EcsWorld();
+            MessagesProcessor = new EcsMessagesProcessor(Ecs);
+            EcsFactory = new EcsFactory(MessagesProcessor);
             
             BindPools();
             AddSystems();
@@ -29,77 +28,70 @@ namespace _Project.Ecs.Boot
             RegisterFactories();
         }
         
-        private IEnumerator Start()
+        private void Start()
         {
-            _ecs.Init();
+            Ecs.Init();
 
-            for (int i = 0; i < _size.x; i++)
-            {
-                for (int j = 0; j < _size.y; j++)
-                {
-                    yield return null;
-                    
-                    ShimmerConfig shimmerConfig = CreateShimmerConfig();
-                    shimmerConfig.Position = new Vector2(i, j);
-                    _ecsFactory.Create(shimmerConfig);
-                }
-            }
-        }
+            HashSet<IBootCommand> commands = new();
+            AddCommands(commands);
 
-        private ShimmerConfig CreateShimmerConfig()
-        {
-            return new ShimmerConfig
-            {
-                Name = "Shimmer123",
-                Sprite = _sprite,
-                Position = Vector2.zero,
-                Component = new ShimmerComponent
-                {
-                    Max = 1,
-                    Speed = 5,
-                }
-            };
+            foreach (IBootCommand bootCommand in commands) 
+                bootCommand.Execute();
         }
 
         private void Update()
         {
-            _ecs.Invoke(nameof(Update), Time.deltaTime);
+            Ecs.Invoke(nameof(Update), Time.deltaTime);
         }
 
         private void FixedUpdate()
         {
-            _ecs.Invoke(nameof(FixedUpdate), Time.fixedDeltaTime);
+            Ecs.Invoke(nameof(FixedUpdate), Time.fixedDeltaTime);
         }
 
         private void OnDisable()
         {
-            _ecs.Destroy();
+            Ecs.Destroy();
+        }
+
+        private void AddCommands(HashSet<IBootCommand> commands)
+        {
+            foreach (IBootCommand bootCommand in GetComponents<IBootCommand>()) 
+                commands.Add(bootCommand);
+
+            foreach (IBootCommand bootCommand in GetComponentsInChildren<IBootCommand>()) 
+                commands.Add(bootCommand);
         }
 
         private void RegisterFactories()
         {
-            _ecsFactory.Register<ShimmerFactory>();
+            EcsFactory.Register<ShimmerFactory>();
+            EcsFactory.Register<PlayerFactory>();
         }
 
         private void RegisterMessages()
         {
-            _messagesProcessor.Register<AddMessageHandler>();
-            _messagesProcessor.Register<RemoveMessageHandler>();
-            _messagesProcessor.Register<CreateMessageHandler>();
-            _messagesProcessor.Register<SceneLinkHandler>();
+            MessagesProcessor.Register<AddMessageHandler>();
+            MessagesProcessor.Register<RemoveMessageHandler>();
+            MessagesProcessor.Register<CreateMessageHandler>();
+            MessagesProcessor.Register<SceneLinkHandler>();
         }
 
         private void AddSystems()
         {
-            _ecs.AddSystem<ShimmerSystem>(nameof(Update));
+            Ecs.AddSystem<ShimmerSystem>(nameof(FixedUpdate));
+            Ecs.AddSystem<TransformMoveSystem>(nameof(FixedUpdate));
+            Ecs.AddSystem<PlayerInputReaderSystem>(nameof(Update));
         }
 
         private void BindPools()
         {
-            _ecs.BindPool<SpriteRenderComponent>();
-            _ecs.BindPool<SceneObjectComponent>();
-            _ecs.BindPool<ShimmerComponent>();
-            _ecs.BindPool<ShimmerTimer>();
+            Ecs.BindPool<SpriteRenderComponent>();
+            Ecs.BindPool<SceneObjectComponent>();
+            Ecs.BindPool<ShimmerComponent>();
+            Ecs.BindPool<ShimmerTimerComponent>();
+            Ecs.BindPool<TransformMoveComponent>();
+            Ecs.BindPool<PlayerTag>();
         }
     }
 }

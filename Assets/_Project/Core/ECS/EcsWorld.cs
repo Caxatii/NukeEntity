@@ -82,7 +82,7 @@ namespace _Project.Core.ECS
             _componentPools[component.GetType()].Add(id, component);
         }
 
-        public void RemoveFrom<T>(int id) where T : class, IEntityComponent
+        public void RemoveFrom<T>(int id) where T : struct, IEntityComponent
         {
             _componentPools[typeof(T)].Remove(id);
         }
@@ -102,9 +102,9 @@ namespace _Project.Core.ECS
             _componentPools[type].Remove(id);
         }
         
-        public ComponentPool<T> GetPool<T>() where T : class, IEntityComponent
+        public EcsPool<T> GetPool<T>() where T : struct, IEntityComponent
         {
-            return _componentPools[typeof(T)] as ComponentPool<T>;
+            return _componentPools[typeof(T)] as EcsPool<T>;
         }
 
         public IComponentPool GetRawPool<T>()
@@ -125,9 +125,9 @@ namespace _Project.Core.ECS
             _sceneLink.Add(sceneId, id);
         }
 
-        public void BindPool<T>() where T : class, IEntityComponent
+        public void BindPool<T>() where T : struct, IEntityComponent
         {
-            _componentPools.Add(typeof(T), new ComponentPool<T>(_entityLenght));
+            _componentPools.Add(typeof(T), new EcsPool<T>(_entityLenght));
         }
 
         public void AddSystem<T>(object key) where T : ISystem, new()

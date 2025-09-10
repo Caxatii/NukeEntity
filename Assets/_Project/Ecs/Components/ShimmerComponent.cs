@@ -2,7 +2,7 @@ using _Project.Core.ECS.Components;
 
 namespace _Project.Ecs.Components
 {
-    public class ShimmerComponent : IEntityComponent
+    public struct ShimmerComponent : IEntityComponent
     {
         public float Min;
         public float Max;

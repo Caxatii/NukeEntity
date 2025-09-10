@@ -351,6 +351,7 @@ GameObject:
   m_Component:
   - component: {fileID: 2059511106}
   - component: {fileID: 2059511105}
+  - component: {fileID: 2059511107}
   m_Layer: 0
   m_Name: EcsBoot
   m_TagString: Untagged
@@ -370,8 +371,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0e394c2badd54da29592e9008cb43079, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  _size: {x: 75, y: 75}
-  _sprite: {fileID: 7482667652216324306, guid: 311925a002f4447b3a28927169b83ea6, type: 3}
 --- !u!4 &2059511106
 Transform:
   m_ObjectHideFlags: 0
@@ -387,6 +386,23 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &2059511107
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2059511104}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dfc9ea718ff64c0fb834c684ccb503ac, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _ecsBoot: {fileID: 2059511105}
+  _playerConfig:
+    Position: {x: 1, y: 0}
+    Prefab: {fileID: 4297372007934246918, guid: fcb34bde4d2a799459b0b25e4188293c, type: 3}
+    MoveSpeed: 2
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

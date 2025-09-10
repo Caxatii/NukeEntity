@@ -1,5 +1,7 @@
 using System;
+using _Project.Core.ECS.Components;
 using _Project.Core.ECS.Factories;
+using _Project.Core.ECS.Messages;
 
 namespace _Project.Core.ECS
 {

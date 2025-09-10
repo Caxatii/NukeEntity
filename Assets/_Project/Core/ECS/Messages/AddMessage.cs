@@ -6,5 +6,11 @@ namespace _Project.Core.ECS.Messages
     {
         public int Id;
         public IEntityComponent Component;
+
+        public AddMessage(int id, IEntityComponent component)
+        {
+            Id = id;
+            Component = component;
+        }
     }
 }

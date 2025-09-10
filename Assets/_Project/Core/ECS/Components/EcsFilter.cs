@@ -2,30 +2,30 @@ using System.Collections.Generic;
 
 namespace _Project.Core.ECS.Components
 {
-    public class ComponentFilter
+    public class EcsFilter
     {
         private List<IComponentPool> _includePools;
         private List<IComponentPool> _excludePools;
 
-        public ComponentFilter()
+        public EcsFilter()
         {
             _includePools = new List<IComponentPool>();
             _excludePools = new List<IComponentPool>();
         }
 
-        public ComponentFilter Inc(IComponentPool componentPool) => 
+        public EcsFilter Inc(IComponentPool componentPool) => 
             Include(componentPool);
         
-        public ComponentFilter Exc(IComponentPool componentPool) => 
+        public EcsFilter Exc(IComponentPool componentPool) => 
             Exclude(componentPool);
         
-        public ComponentFilter Include(IComponentPool componentPool)
+        public EcsFilter Include(IComponentPool componentPool)
         {
             _includePools.Add(componentPool);
             return this;
         }
 
-        public ComponentFilter Exclude(IComponentPool componentPool)
+        public EcsFilter Exclude(IComponentPool componentPool)
         {
             _excludePools.Add(componentPool);
             return this;

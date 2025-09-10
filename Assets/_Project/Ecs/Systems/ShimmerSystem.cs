@@ -10,14 +10,14 @@ namespace _Project.Ecs.Systems
     {
         private bool _enabled = true;
         
-        private ComponentFilter _filter;
+        private EcsFilter _filter;
         
-        private ComponentPool<ShimmerComponent> _shimmerPool;
-        private ComponentPool<SpriteRenderComponent> _spritePool;
+        private EcsPool<ShimmerComponent> _shimmerPool;
+        private EcsPool<SpriteRenderComponent> _spritePool;
         
         public void Init(EcsWorld ecs)
         {
-            _filter = new ComponentFilter();
+            _filter = new EcsFilter();
             
             _shimmerPool = ecs.GetPool<ShimmerComponent>();
             _spritePool = ecs.GetPool<SpriteRenderComponent>();
@@ -25,7 +25,7 @@ namespace _Project.Ecs.Systems
             _filter.
                 Inc(_shimmerPool).
                 Inc(_spritePool).
-                Exc(ecs.GetRawPool<ShimmerTimer>());
+                Exc(ecs.GetRawPool<ShimmerTimerComponent>());
         }
 
         public void Update(int entity, float deltaTime)
@@ -33,8 +33,8 @@ namespace _Project.Ecs.Systems
             if(_enabled == false || _filter.Fit(entity) == false)
                 return;
  
-            var shimmer = _shimmerPool.Get(entity);
-            var sprite = _spritePool.Get(entity);
+            ref var shimmer = ref _shimmerPool.Get(entity);
+            ref var sprite = ref _spritePool.Get(entity);
 
             Color color = sprite.SpriteRenderer.color;
 
@@ -45,7 +45,7 @@ namespace _Project.Ecs.Systems
             
             color.a += shimmerSpeed;
 
-            UpdateShimmer(color, shimmer);
+            UpdateShimmer(color, ref shimmer);
             
             sprite.SpriteRenderer.color = color;
         }
@@ -60,7 +60,7 @@ namespace _Project.Ecs.Systems
             _enabled = true;
         }
 
-        private static void UpdateShimmer(Color color, ShimmerComponent shimmer)
+        private static void UpdateShimmer(Color color, ref ShimmerComponent shimmer)
         {
             if (color.a >= shimmer.Max)
                 shimmer.IsForward = false;

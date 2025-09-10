@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace _Project.Ecs.Components
 {
-    public class SceneObjectComponent : IEntityComponent
+    public struct SceneObjectComponent : IEntityComponent
     {
         public GameObject SceneObject;
         
