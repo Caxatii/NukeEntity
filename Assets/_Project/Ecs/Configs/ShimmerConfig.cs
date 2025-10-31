@@ -1,7 +1,8 @@
 using _Project.Core.ECS.Factories;
+using _Project.Ecs.Components;
 using UnityEngine;
 
-namespace _Project.Ecs.Components
+namespace _Project.Ecs.Configs
 {
     public struct ShimmerConfig : IConfig
     {

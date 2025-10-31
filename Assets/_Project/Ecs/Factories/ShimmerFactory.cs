@@ -1,31 +1,26 @@
 using _Project.Core.ECS;
-using _Project.Core.ECS.Messages;
+using _Project.Core.ECS.Factories;
+using _Project.Ecs.Components.Mono;
+using _Project.Ecs.Configs;
 using UnityEngine;
 
-namespace _Project.Ecs.Components
+namespace _Project.Ecs.Factories
 {
     public class ShimmerFactory : EcsFactoryBase<ShimmerConfig>
     {
-        public override int Create(ShimmerConfig config)
+        public override int Create(ShimmerConfig config, EcsWorld world)
         {
-            int entity = -1;
-            MessagesProcessor.Send(new CreateMessage { Callback = OnCreate});
-
-            void OnCreate(int id)
-            {
-                entity = id;
-
-                GameObject shimmerObject = new GameObject(config.Name);
-                shimmerObject.transform.position = config.Position;
-                
-                SpriteRenderer spriteRenderer = shimmerObject.AddComponent<SpriteRenderer>();
-                spriteRenderer.sprite = config.Sprite;
-                
-                MessagesProcessor.Send(new AddMessage { Id = id, Component = config.Component } );
-                MessagesProcessor.Send(new AddMessage { Id = id, Component = new SpriteRenderComponent(spriteRenderer) } );
-                MessagesProcessor.Send(new AddMessage { Id = id, Component = new SceneObjectComponent {SceneObject = shimmerObject} });
-                MessagesProcessor.Send(new SceneLinkMessage { Id = id, SceneId = spriteRenderer.GetInstanceID() } );
-            }
+            int entity = world.Create();
+            
+            GameObject shimmerObject = new GameObject(config.Name);
+            shimmerObject.transform.position = config.Position;
+            
+            SpriteRenderer spriteRenderer = shimmerObject.AddComponent<SpriteRenderer>();
+            spriteRenderer.sprite = config.Sprite;
+            
+            world.InsertTo(entity, config.Component);    
+            world.InsertTo(entity, new SpriteRenderComponent {Component = spriteRenderer});    
+            world.InsertTo(entity, new SceneObjectComponent {SceneObject = shimmerObject});
             
             return entity;
         }

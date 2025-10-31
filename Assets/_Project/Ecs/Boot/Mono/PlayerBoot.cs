@@ -1,5 +1,4 @@
-using System;
-using _Project.Ecs.Components;
+using _Project.Ecs.Configs;
 using UnityEngine;
 
 namespace _Project.Ecs.Boot.Mono
@@ -9,10 +8,12 @@ namespace _Project.Ecs.Boot.Mono
         [SerializeField] private EcsBoot _ecsBoot;
 
         [SerializeField] private PlayerConfig _playerConfig;
+
+        public int Id { get; private set; }
         
         public void Execute()
         {
-            _ecsBoot.EcsFactory.Create(_playerConfig);
+            Id = _ecsBoot.EcsFactory.Create(_playerConfig, _ecsBoot.Main);
         }
     }
 }

@@ -1,9 +1,6 @@
 using _Project.Core.ECS.Components;
 
-namespace _Project.Ecs.Components
+namespace _Project.Ecs.Tags
 {
-    public struct PlayerTag : IEntityComponent
-    {
-        public void Dispose() { }
-    }
+    public struct PlayerTag : IEntityComponent { }
 }

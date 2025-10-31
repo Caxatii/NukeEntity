@@ -1,36 +1,46 @@
-using System.Collections;
 using System.Collections.Generic;
 using _Project.Core.ECS;
-using _Project.Core.ECS.Messages.Handlers;
 using _Project.Ecs.Boot.Mono;
 using _Project.Ecs.Components;
+using _Project.Ecs.Components.Mono;
+using _Project.Ecs.Factories;
 using _Project.Ecs.Systems;
+using _Project.Ecs.Tags;
+using _Project.Runtime.Timers;
 using UnityEngine;
 
 namespace _Project.Ecs.Boot
 {
     public class EcsBoot : MonoBehaviour
     {
-        public EcsWorld Ecs { get; private set; }
-        public EcsMessagesProcessor MessagesProcessor { get; private set; }
+        private CoroutineTimer _timer;
+        
+        public WorldMaster WorldMaster { get; private set; }
+        
+        public EcsWorld Main { get; private set; }
+        
         public EcsFactory EcsFactory { get; private set; }
-
+        
         private void Awake()
         {
-            Ecs = new EcsWorld();
-            MessagesProcessor = new EcsMessagesProcessor(Ecs);
-            EcsFactory = new EcsFactory(MessagesProcessor);
+            WorldMaster = new WorldMaster();
+            EcsFactory = new EcsFactory();
+            
+            Main = WorldMaster.Create();
+            
+            _timer = gameObject.AddComponent<CoroutineTimer>();
+            _timer.TickedTime.AddListener(UpdateTargets);
+            _timer.Enable(1);
             
             BindPools();
             AddSystems();
 
-            RegisterMessages();
             RegisterFactories();
         }
-        
+
         private void Start()
         {
-            Ecs.Init();
+            Main.Init();
 
             HashSet<IBootCommand> commands = new();
             AddCommands(commands);
@@ -41,17 +51,27 @@ namespace _Project.Ecs.Boot
 
         private void Update()
         {
-            Ecs.Invoke(nameof(Update), Time.deltaTime);
+            Main.Invoke(nameof(Update), Time.deltaTime);
         }
 
         private void FixedUpdate()
         {
-            Ecs.Invoke(nameof(FixedUpdate), Time.fixedDeltaTime);
+            Main.Invoke(nameof(FixedUpdate), Time.fixedDeltaTime);
+        }
+
+        private void LateUpdate()
+        {
+            Main.InvokeDispose();
         }
 
         private void OnDisable()
         {
-            Ecs.Destroy();
+            WorldMaster.Destroy();
+        }
+
+        private void UpdateTargets(float deltaTime)
+        {
+            Main.Invoke(nameof(UpdateTargets), deltaTime);
         }
 
         private void AddCommands(HashSet<IBootCommand> commands)
@@ -67,31 +87,30 @@ namespace _Project.Ecs.Boot
         {
             EcsFactory.Register<ShimmerFactory>();
             EcsFactory.Register<PlayerFactory>();
-        }
-
-        private void RegisterMessages()
-        {
-            MessagesProcessor.Register<AddMessageHandler>();
-            MessagesProcessor.Register<RemoveMessageHandler>();
-            MessagesProcessor.Register<CreateMessageHandler>();
-            MessagesProcessor.Register<SceneLinkHandler>();
+            EcsFactory.Register<EnemyFactory>();
         }
 
         private void AddSystems()
         {
-            Ecs.AddSystem<ShimmerSystem>(nameof(FixedUpdate));
-            Ecs.AddSystem<TransformMoveSystem>(nameof(FixedUpdate));
-            Ecs.AddSystem<PlayerInputReaderSystem>(nameof(Update));
+            Main.AddSystem<ShimmerSystem>(nameof(FixedUpdate));
+            Main.AddSystem<TransformMoveSystem>(nameof(Update));
+            Main.AddSystem<PlayerInputReaderSystem>(nameof(Update));
+            Main.AddSystem<TargetSearcherSystem>(nameof(UpdateTargets));
+            Main.AddSystem<TargetFollowerSystem>(nameof(Update));
         }
 
         private void BindPools()
         {
-            Ecs.BindPool<SpriteRenderComponent>();
-            Ecs.BindPool<SceneObjectComponent>();
-            Ecs.BindPool<ShimmerComponent>();
-            Ecs.BindPool<ShimmerTimerComponent>();
-            Ecs.BindPool<TransformMoveComponent>();
-            Ecs.BindPool<PlayerTag>();
+            Main.BindPool<SpriteRenderComponent>();
+            Main.BindPool<SceneObjectComponent>();
+            Main.BindPool<ShimmerComponent>();
+            Main.BindPool<ShimmerTimerComponent>();
+            Main.BindPool<TransformMoveComponent>();
+            Main.BindPool<CinemachineComponent>();
+            Main.BindPool<LastPositionComponent>();
+            Main.BindPool<TargetComponent>();
+            Main.BindPool<ColliderComponent>();
+            Main.BindPool<PlayerTag>();
         }
     }
 }

@@ -1,29 +1,33 @@
 using _Project.Core.ECS;
-using _Project.Core.ECS.Messages;
+using _Project.Core.ECS.Factories;
+using _Project.Ecs.Components;
+using _Project.Ecs.Components.Mono;
+using _Project.Ecs.Configs;
+using _Project.Ecs.Tags;
 using UnityEngine;
 
-namespace _Project.Ecs.Components
+namespace _Project.Ecs.Factories
 {
     public class PlayerFactory : EcsFactoryBase<PlayerConfig>
     {
-        public override int Create(PlayerConfig config)
+        public override int Create(PlayerConfig config, EcsWorld world)
         {
-            int entity = -1;
-            MessagesProcessor.Send(new CreateMessage {Callback = OnCreated});
+            GameObject player = Object.Instantiate(config.Prefab);
+            player.transform.position = config.Position;
+
+            config.Camera.Follow = player.transform;
+            config.Camera.LookAt = player.transform;
+
+            Builder.
+                Empty(world).
+                With(new ColliderComponent {Component = player.GetComponentInChildren<Collider>()}).
+                With(new TransformMoveComponent {Speed = config.MoveSpeed}).
+                With(new CinemachineComponent{Component = config.Camera}).
+                With(new SceneObjectComponent{SceneObject = player}).
+                With(new LastPositionComponent()).
+                With(new PlayerTag());
             
-            void OnCreated(int id)
-            {
-                entity = id;
-
-                GameObject player = Object.Instantiate(config.Prefab);
-                player.transform.position = config.Position;
-                
-                MessagesProcessor.Send(new AddMessage(entity, new PlayerTag()) );
-                MessagesProcessor.Send(new AddMessage(entity, new TransformMoveComponent {Speed = config.MoveSpeed}));
-                MessagesProcessor.Send(new AddMessage(entity, new SceneObjectComponent{SceneObject = player}));
-            }
-
-            return entity;
+            return Builder.Result();
         }
     }
 }

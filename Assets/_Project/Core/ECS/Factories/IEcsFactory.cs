@@ -1,32 +1,25 @@
 using System;
-using _Project.Core.ECS.Components;
-using _Project.Core.ECS.Factories;
-using _Project.Core.ECS.Messages;
 
-namespace _Project.Core.ECS
+namespace _Project.Core.ECS.Factories
 {
     public interface IEcsFactory : IDisposable
     {
-        public void ConnectTo(EcsMessagesProcessor messagesProcessor);
-        public int Create(IConfig config);
+        public int Create(IConfig config, EcsWorld world);
     }
 
     public interface IEcsFactory<T> : IEcsFactory where T : IConfig
     {
-        public int Create(T config);
+        public int Create(T config, EcsWorld world);
     }
     
     public abstract class EcsFactoryBase<T> : IEcsFactory<T> where T : IConfig
     {
-        protected EcsMessagesProcessor MessagesProcessor;
-
-        public void ConnectTo(EcsMessagesProcessor messagesProcessor) => 
-            MessagesProcessor = messagesProcessor;
-
-        public int Create(IConfig config) => 
-            Create((T)config);
+        protected readonly EntityBuilder Builder = new();
         
-        public abstract int Create(T config);
+        public int Create(IConfig config, EcsWorld world) => 
+            Create((T)config, world);
+        
+        public abstract int Create(T config, EcsWorld world);
         
         public virtual void Dispose() { }
     }

@@ -2,6 +2,7 @@ using _Project.Core.ECS;
 using _Project.Core.ECS.Components;
 using _Project.Core.ECS.Systems;
 using _Project.Ecs.Components;
+using _Project.Ecs.Components.Mono;
 using UnityEngine;
 
 namespace _Project.Ecs.Systems
@@ -36,8 +37,6 @@ namespace _Project.Ecs.Systems
             @object.SceneObject.transform.position += (Vector3)move.Direction * (move.Speed * deltaTime);
         }
 
-        public void Stop() { }
-
-        public void Resume() { }
+        public void Dispose() { }
     }
 }

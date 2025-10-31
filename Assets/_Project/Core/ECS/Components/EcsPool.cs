@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 
 namespace _Project.Core.ECS.Components
 {
@@ -34,6 +35,13 @@ namespace _Project.Core.ECS.Components
             return ref _components[id];
         }
 
+        public IEnumerable<int> Enumerate()
+        {
+            for (var i = 0; i < _cash.Length; i++)
+                if (_cash[i])
+                    yield return i;
+        }
+
         public void Add(int id, IEntityComponent component)
         {
             if (component.GetType() != typeof(T))
@@ -53,7 +61,6 @@ namespace _Project.Core.ECS.Components
             if (Has(id) == false) 
                 return;
             
-            _components[id].Dispose();
             _components[id] = default;
             _cash[id] = false;
         }

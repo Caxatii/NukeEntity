@@ -2,6 +2,7 @@ using _Project.Core.ECS;
 using _Project.Core.ECS.Components;
 using _Project.Core.ECS.Systems;
 using _Project.Ecs.Components;
+using _Project.Ecs.Components.Mono;
 using UnityEngine;
 
 namespace _Project.Ecs.Systems
@@ -36,7 +37,7 @@ namespace _Project.Ecs.Systems
             ref var shimmer = ref _shimmerPool.Get(entity);
             ref var sprite = ref _spritePool.Get(entity);
 
-            Color color = sprite.SpriteRenderer.color;
+            Color color = sprite.Component.color;
 
             float shimmerSpeed = shimmer.Speed * deltaTime;
 
@@ -47,17 +48,7 @@ namespace _Project.Ecs.Systems
 
             UpdateShimmer(color, ref shimmer);
             
-            sprite.SpriteRenderer.color = color;
-        }
-
-        public void Stop()
-        {
-            _enabled = false;
-        }
-
-        public void Resume()
-        {
-            _enabled = true;
+            sprite.Component.color = color;
         }
 
         private static void UpdateShimmer(Color color, ref ShimmerComponent shimmer)
@@ -67,5 +58,7 @@ namespace _Project.Ecs.Systems
             else if (color.a <= shimmer.Min)
                 shimmer.IsForward = true;
         }
+
+        public void Dispose() { }
     }
 }

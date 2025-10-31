@@ -2,6 +2,8 @@ using _Project.Core.ECS;
 using _Project.Core.ECS.Components;
 using _Project.Core.ECS.Systems;
 using _Project.Ecs.Components;
+using _Project.Ecs.Components.Mono;
+using _Project.Ecs.Tags;
 using UnityEngine;
 
 namespace _Project.Ecs.Systems
@@ -44,9 +46,6 @@ namespace _Project.Ecs.Systems
             return new Vector2(x, y);
         }
 
-
-        public void Stop() { }
-
-        public void Resume() { }
+        public void Dispose() { }
     }
 }

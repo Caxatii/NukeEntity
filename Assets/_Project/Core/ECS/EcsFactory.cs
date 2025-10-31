@@ -6,20 +6,16 @@ namespace _Project.Core.ECS
 {
     public class EcsFactory
     {
-        private EcsMessagesProcessor _messagesProcessor;
-        
         private Dictionary<Type, IEcsFactory> _factories;
 
-        public EcsFactory(EcsMessagesProcessor messagesProcessor)
+        public EcsFactory()
         {
-            _messagesProcessor = messagesProcessor;
             _factories = new Dictionary<Type, IEcsFactory>();
         }
 
         public void Register<T>() where T : IEcsFactory, new()
         {
             T factory = new T();
-            factory.ConnectTo(_messagesProcessor);
             Type asFactory = GenericConverter.AsFactory<T>();
             _factories[asFactory] = factory;
         }
@@ -31,9 +27,9 @@ namespace _Project.Core.ECS
             _factories[key] = null;
         }
 
-        public int Create<T>(T config) where T : IConfig
+        public int Create<T>(T config, EcsWorld world) where T : IConfig
         {
-            return _factories[typeof(T)].Create(config);
+            return _factories[typeof(T)].Create(config, world);
         }
     }
 }

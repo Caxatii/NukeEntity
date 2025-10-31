@@ -7,8 +7,6 @@ namespace _Project.Ecs.Systems
 {
     public class TimerCounterSystem : ISystem
     {
-        private bool _enabled = true;
-        
         private EcsPool<ShimmerTimerComponent> _shimmer;
         
         public void Init(EcsWorld ecs)
@@ -28,14 +26,6 @@ namespace _Project.Ecs.Systems
                 _shimmer.Remove(entity);
         }
 
-        public void Stop()
-        {
-            _enabled = false;
-        }
-
-        public void Resume()
-        {
-            _enabled = true;
-        }
+        public void Dispose() { }
     }
 }

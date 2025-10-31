@@ -1,16 +1,11 @@
 using System;
 using System.Linq;
-using _Project.Core.ECS.Messages.Handlers;
+using _Project.Core.ECS.Factories;
 
 namespace _Project.Core.ECS
 {
     public class GenericConverter
     {
-        public static Type AsMessage<T>() where T : IMessageHandler
-        {
-            return As<T>(typeof(IMessageHandler<>))[0];
-        }
-        
         public static Type AsFactory<T>() where T : IEcsFactory
         {
             return As<T>(typeof(IEcsFactory<>))[0];

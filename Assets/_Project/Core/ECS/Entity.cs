@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using _Project.Core.ECS.Components;
 
 namespace _Project.Core.ECS
@@ -6,32 +7,24 @@ namespace _Project.Core.ECS
     public class Entity : IDisposable
     {
         public readonly int Id;
-        private readonly EcsWorld _world;
+        public readonly EcsWorld World;
 
+        public event Action Destroyed;
+
+        public readonly IEntityComponent[] Components;
+        
         public Entity(int id, EcsWorld world)
         {
+            World = world;
             Id = id;
-            _world = world;
+
+            Components = World.GetAllComponents(id);
         }
-
-        public bool Has<T>() => 
-            Has(typeof(T));
-
-        public bool Has(Type type) => 
-            _world.HasFrom(Id, type);
-
-        public T Get<T>() where T : IEntityComponent => 
-            (T)Get(typeof(T));
-
-        public IEntityComponent Get(Type type) => 
-            _world.GetRawPool(type).Get(Id);
-
-        public void Put(IEntityComponent component) => 
-            _world.InsertTo(Id, component);
-
+        
         public void Dispose()
         {
-            
+            World.Remove(Id);
+            Destroyed?.Invoke();
         }
     }
 }
